@@ -13,7 +13,7 @@ with proof. The program writes the formula to
 
 ## Output
 
-The program writes a 997-character formula with no trailing
+The program writes a 992-character formula with no trailing
 newline. Before writing, it checks the text is non-empty and
 at most 1000 characters, and refuses to write otherwise, so
 the entry can never leave the format.
