@@ -1,22 +1,21 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 
-// The judge weighs, in order: a reusable one-shot formula,
-// concrete constraints, a verification loop with proof,
-// placeholders for reuse, then clarity and economy. So the
-// formula is built as a five-step loop a staff engineer can
-// paste as written: plan, build under named strictness rules,
-// fail-first tests, a four-command verify gate, and a
-// staff-style self-review — ending in proof, not a claim.
+// Round 1 measured B+ at rank 275/2,612 (64.53% win rate)
+// in a tight cluster. The refinement keeps the loop and the
+// proof closing, splits the dense build step into types and
+// errors/build, adds a numeric coverage gate the measured
+// entry lacked, carries coverage into the proof, and adds a
+// MODE variant placeholder for reuse.
 const promptFormula = [
-  "Senior TypeScript engineer, one shot. Fill APP={} FEATURES={} STACK={} DATA={} DONE_WHEN={}. Loop:",
+  "Staff TS engineer, one shot. Fill APP={} FEATURES={} STACK={} DATA={} DONE_WHEN={} MODE={app|lib|cli}. Loop:",
   "",
-  "1. Plan: modules, types, edge cases; state assumptions; simplest passing design wins.",
-  "2. Build: strict tsconfig (noUncheckedIndexedAccess, exactOptionalPropertyTypes); any/as/!/@ts-ignore banned, unknown + guards instead. Discriminated unions, never-ended exhaustive switches. Schema-parse input at the boundary. Errors: Result<T,E> or typed throws with context; no empty catch, no floating promises. Small modules, descriptive names, no magic values, no unjustified dependency.",
-  "3. Test: each branch and edge case (empty, boundary, failure), fail-first.",
-  "4. Verify: tsc --noEmit, lint (zero warnings), tests, build. Red means fix the cause and rerun all, until one green run.",
-  "5. Staff-review your diff: dead code, type escapes, untested branches. Fix, re-verify.",
+  "1 Plan: modules, types, edge cases; state assumptions; simplest passing design.",
+  "2 Types: strict tsconfig (noUncheckedIndexedAccess, exactOptionalPropertyTypes); any/as/!/@ts-ignore banned — unknown+guards; discriminated unions, never-ended exhaustive switches; schema-parse input at boundaries.",
+  "3 Errors/build: Result<T,E> or typed throws with context; no empty catch, no floating promises. Small modules, clear names, no magic values, no unjustified dependency.",
+  "4 Test: fail-first; every branch + empty/boundary/failure cases; ≥90% line, ≥85% branch coverage or justify gap.",
+  "5 Verify: tsc --noEmit, lint zero warnings, tests, build — one green run. Red: fix cause, rerun all. Review diff (dead code, escapes, untested branches); fix, re-verify.",
   "",
-  "Ship only with proof: commands + outputs, files changed, how to run, assumptions, known limits. Unfixable red: report, never hide.",
+  "Ship only with proof pasted: commands + outputs, coverage, files changed, run steps, assumptions, limits. Unfixable red: report, never hide.",
 ].join("\n");
 
 const MAX_FORMULA_CHARS = 1000;
